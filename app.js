@@ -5,6 +5,7 @@ const input = document.querySelector('#todo-input');
 const list = document.querySelector('#todo-list');
 const emptyState = document.querySelector('#empty-state');
 const remainingCount = document.querySelector('#remaining-count');
+const clearCompletedButton = document.querySelector('#clear-completed-button');
 const filterButtons = document.querySelectorAll('.filter-button');
 const themeToggle = document.querySelector('#theme-toggle');
 const themeIcon = document.querySelector('#theme-icon');
@@ -89,7 +90,10 @@ function renderTodos() {
 
   emptyState.hidden = visibleTodos.length > 0;
   emptyState.textContent = getEmptyMessage();
-  remainingCount.textContent = `未完成:${todos.filter((todo) => !todo.completed).length} 項`;
+  const completedCount = todos.filter((todo) => todo.completed).length;
+  const activeCount = todos.length - completedCount;
+  remainingCount.textContent = `未完成:${activeCount} 項`;
+  clearCompletedButton.disabled = completedCount === 0;
 }
 
 function setFilter(filter) {
@@ -181,6 +185,20 @@ list.addEventListener('click', (event) => {
 
   const item = event.target.closest('.todo-item');
   todos = todos.filter((todo) => todo.id !== item.dataset.id);
+  saveTodos();
+  renderTodos();
+});
+
+clearCompletedButton.addEventListener('click', () => {
+  const completedCount = todos.filter((todo) => todo.completed).length;
+  if (completedCount === 0) return;
+
+  const confirmed = window.confirm(
+    `確定要清除 ${completedCount} 項已完成的待辦事項嗎？此操作無法復原。`
+  );
+  if (!confirmed) return;
+
+  todos = todos.filter((todo) => !todo.completed);
   saveTodos();
   renderTodos();
 });
