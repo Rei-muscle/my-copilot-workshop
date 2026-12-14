@@ -5,8 +5,15 @@ const input = document.querySelector('#todo-input');
 const list = document.querySelector('#todo-list');
 const emptyState = document.querySelector('#empty-state');
 const remainingCount = document.querySelector('#remaining-count');
+const filterButtons = document.querySelectorAll('.filter-button');
+const themeToggle = document.querySelector('#theme-toggle');
+const themeIcon = document.querySelector('#theme-icon');
+const themeLabel = document.querySelector('#theme-label');
+const THEME_STORAGE_KEY = 'my-todo-theme';
 
 let todos = loadTodos();
+let currentFilter = 'all';
+let currentTheme = 'light';
 
 // 讀取時檢查資料格式，避免損壞的資料影響清單操作。
 function loadTodos() {
@@ -34,10 +41,23 @@ function saveTodos() {
   }
 }
 
+function getVisibleTodos() {
+  if (currentFilter === 'active') return todos.filter((todo) => !todo.completed);
+  if (currentFilter === 'completed') return todos.filter((todo) => todo.completed);
+  return todos;
+}
+
+function getEmptyMessage() {
+  if (todos.length === 0) return '還沒有任何待辦事項,新增一個吧!';
+  if (currentFilter === 'active') return '太棒了，沒有未完成的事項！';
+  return '還沒有已完成的事項。';
+}
+
 function renderTodos() {
   list.replaceChildren();
+  const visibleTodos = getVisibleTodos();
 
-  todos.forEach((todo) => {
+  visibleTodos.forEach((todo) => {
     const item = document.createElement('li');
     item.className = todo.completed ? 'todo-item is-completed' : 'todo-item';
     item.dataset.id = todo.id;
@@ -62,8 +82,61 @@ function renderTodos() {
     list.append(item);
   });
 
-  emptyState.hidden = todos.length > 0;
+  emptyState.hidden = visibleTodos.length > 0;
+  emptyState.textContent = getEmptyMessage();
   remainingCount.textContent = `未完成:${todos.filter((todo) => !todo.completed).length} 項`;
+}
+
+function setFilter(filter) {
+  currentFilter = filter;
+  filterButtons.forEach((button) => {
+    const isActive = button.dataset.filter === filter;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+  renderTodos();
+}
+
+function updateThemeButton(theme) {
+  const isDark = theme === 'dark';
+  themeIcon.textContent = isDark ? '☀️' : '🌙';
+  themeLabel.textContent = isDark ? '淺色模式' : '深色模式';
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+}
+
+function applyTheme(theme) {
+  currentTheme = theme;
+  document.documentElement.dataset.theme = theme;
+  updateThemeButton(theme);
+}
+
+function initTheme() {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch (error) {
+    console.error('讀取主題設定失敗：', error);
+  }
+
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    applyTheme(savedTheme);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    currentTheme = systemTheme.matches ? 'dark' : 'light';
+    updateThemeButton(currentTheme);
+    systemTheme.addEventListener('change', (event) => {
+      try {
+        const themePreference = localStorage.getItem(THEME_STORAGE_KEY);
+        if (themePreference === 'light' || themePreference === 'dark') return;
+      } catch (error) {
+        console.error('讀取主題設定失敗：', error);
+      }
+      currentTheme = event.matches ? 'dark' : 'light';
+      document.documentElement.removeAttribute('data-theme');
+      updateThemeButton(currentTheme);
+    });
+  }
 }
 
 form.addEventListener('submit', (event) => {
@@ -107,4 +180,19 @@ list.addEventListener('click', (event) => {
   renderTodos();
 });
 
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => setFilter(button.dataset.filter));
+});
+
+themeToggle.addEventListener('click', () => {
+  const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(nextTheme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch (error) {
+    console.error('儲存主題設定失敗：', error);
+  }
+});
+
+initTheme();
 renderTodos();

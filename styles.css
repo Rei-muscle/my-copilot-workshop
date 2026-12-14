@@ -2,15 +2,71 @@
   color-scheme: light;
   --page-bg: #f3f6fb;
   --card-bg: #ffffff;
+  --input-bg: #fbfcfe;
+  --item-bg: #ffffff;
+  --control-bg: #ffffff;
   --text: #202b3c;
   --muted: #8792a2;
+  --placeholder: #a9b1bd;
   --border: #e7ebf1;
+  --card-border: rgba(231, 235, 241, 0.9);
   --accent: #5278e8;
   --accent-hover: #3f65d3;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(82, 120, 232, 0.13);
   --danger: #cf5966;
   --danger-hover: #fff0f1;
   --completed: #a4adba;
   --shadow: rgba(37, 54, 84, 0.1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #111722;
+  --card-bg: #1b2432;
+  --input-bg: #151d29;
+  --item-bg: #202b3b;
+  --control-bg: #202b3b;
+  --text: #e8edf5;
+  --muted: #a0adbf;
+  --placeholder: #78869a;
+  --border: #344154;
+  --card-border: #344154;
+  --accent: #83a0ff;
+  --accent-hover: #9ab1ff;
+  --accent-text: #111722;
+  --accent-soft: rgba(131, 160, 255, 0.18);
+  --danger: #ff8994;
+  --danger-hover: rgba(255, 137, 148, 0.12);
+  --completed: #8996a9;
+  --shadow: rgba(0, 0, 0, 0.3);
+}
+
+:root:not([data-theme]) {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --page-bg: #111722;
+    --card-bg: #1b2432;
+    --input-bg: #151d29;
+    --item-bg: #202b3b;
+    --control-bg: #202b3b;
+    --text: #e8edf5;
+    --muted: #a0adbf;
+    --placeholder: #78869a;
+    --border: #344154;
+    --card-border: #344154;
+    --accent: #83a0ff;
+    --accent-hover: #9ab1ff;
+    --accent-text: #111722;
+    --accent-soft: rgba(131, 160, 255, 0.18);
+    --danger: #ff8994;
+    --danger-hover: rgba(255, 137, 148, 0.12);
+    --completed: #8996a9;
+    --shadow: rgba(0, 0, 0, 0.3);
+  }
 }
 
 * {
@@ -24,7 +80,7 @@ body {
   padding: 48px 20px;
   place-items: center;
   background:
-    radial-gradient(ellipse at 50% 0%, #e8efff 0, transparent 48%),
+    radial-gradient(ellipse at 50% 0%, var(--accent-soft) 0, transparent 48%),
     var(--page-bg);
   color: var(--text);
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -33,7 +89,7 @@ body {
 .todo-card {
   width: min(100%, 520px);
   padding: 36px;
-  border: 1px solid rgba(231, 235, 241, 0.9);
+  border: 1px solid var(--card-border);
   border-radius: 20px;
   background: var(--card-bg);
   box-shadow: 0 16px 48px var(--shadow);
@@ -51,10 +107,45 @@ body {
   letter-spacing: 0.12em;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 h1 {
   margin: 0;
   font-size: clamp(1.7rem, 6vw, 2rem);
   letter-spacing: 0.02em;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--control-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+.theme-toggle:focus-visible,
+.filter-button:focus-visible,
+.add-button:focus-visible,
+.delete-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .subtitle {
@@ -77,19 +168,19 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 10px;
   outline: none;
-  background: #fbfcfe;
+  background: var(--input-bg);
   color: var(--text);
   font: inherit;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .todo-input::placeholder {
-  color: #a9b1bd;
+  color: var(--placeholder);
 }
 
 .todo-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(82, 120, 232, 0.13);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .add-button {
@@ -98,7 +189,7 @@ h1 {
   border: 0;
   border-radius: 10px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -111,6 +202,37 @@ h1 {
 
 .add-button:active {
   transform: scale(0.97);
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: -4px 0 18px;
+}
+
+.filter-button {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--control-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.filter-button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.filter-button.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
 }
 
 .todo-list {
@@ -129,7 +251,7 @@ h1 {
   padding: 13px 14px;
   border: 1px solid var(--border);
   border-radius: 11px;
-  background: #ffffff;
+  background: var(--item-bg);
 }
 
 .todo-checkbox {
@@ -224,6 +346,14 @@ h1 {
 }
 
 @media (max-width: 360px) {
+  .title-row {
+    align-items: flex-start;
+  }
+
+  .theme-toggle {
+    padding: 6px 8px;
+  }
+
   .todo-form {
     flex-direction: column;
   }
