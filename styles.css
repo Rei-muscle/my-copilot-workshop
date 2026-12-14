@@ -306,6 +306,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 9px;
+  flex-wrap: wrap;
   margin-top: 24px;
   padding-top: 18px;
   border-top: 1px solid var(--border);
@@ -315,6 +316,28 @@ h1 {
 
 .card-footer p {
   margin: 0;
+}
+
+.clear-completed-button {
+  margin-left: auto;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--control-bg);
+  color: var(--danger);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.clear-completed-button:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.clear-completed-button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .count-dot {
