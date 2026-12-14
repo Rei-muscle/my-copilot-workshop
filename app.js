@@ -54,7 +54,7 @@ function getEmptyMessage() {
     return '目前沒有未完成的事項；其他待辦仍保留在清單中，切換至「全部」即可查看。';
   }
   if (currentFilter === 'completed') {
-    return '目前沒有已完成的事項；其他待辦仍保留在清單中，切換至「全部」即可查看。';
+    return '目前沒有已完成的事項；項目已取消勾選，並未被刪除。切換至「全部」即可查看。';
   }
   return '目前沒有符合條件的待辦事項。';
 }
